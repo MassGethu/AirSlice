@@ -1,2 +1,4 @@
 /.go2rtc/
 /dist/
+/node_modules/
+/.netlify/

@@ -1,0 +1,10 @@
+{
+  "name": "airslice",
+  "private": true,
+  "scripts": {
+    "build": "node hosting/build.mjs netlify"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.12"
+  }
+}

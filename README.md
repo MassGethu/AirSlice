@@ -18,9 +18,9 @@ The bundled MediaPipe runtime and pose model are in `assets/vision`, alongside t
 
 Completed rounds with a positive score count toward the leaderboards. Motion and pointer play each show the ten highest scores, with one best score per nickname. The HUD's Best still shows the browser's existing best score.
 
-The [ChatGPT Sites deployment](https://airslice.massgethu.chatgpt.site) shares its rankings among visitors with access. Its Worker stores scores in D1. The public [GitHub Pages deployment](https://massgethu.github.io/AirSlice/) keeps rankings in each browser. Hosted builds support the device camera and pointer play. Xiaomi camera support uses the local server.
+The [Netlify deployment](https://airslice-2c7f5ab8.netlify.app/) shares rankings across players and devices using Netlify Blobs. The static GitHub Pages build keeps rankings in each browser. Hosted builds support the device camera and pointer play. Xiaomi camera support uses the local server.
 
-Run `node hosting/build.mjs` for the Sites Worker build or `node hosting/build.mjs pages` for the static Pages build in `dist/pages`.
+Run `npm ci` and `npm run build` to build the Netlify version. Netlify uses `netlify.toml` to publish `dist/netlify` and bundle the leaderboard API. Run `node hosting/build.mjs pages` for the static Pages build in `dist/pages`.
 
 ## Playing
 
