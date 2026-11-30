@@ -18,7 +18,7 @@ The bundled MediaPipe runtime and pose model are in `assets/vision`, alongside t
 
 Completed rounds with a positive score count toward the leaderboards. Motion and pointer play each show the ten highest scores, with one best score per nickname. The HUD's Best still shows the browser's existing best score.
 
-The [ChatGPT Sites deployment](https://airslice.massgethu.chatgpt.site) shares its rankings among visitors with access. Its Worker stores scores in D1. The static build prepared for GitHub Pages keeps rankings in each browser. Hosted builds support the device camera and pointer play. Xiaomi camera support uses the local server.
+The [ChatGPT Sites deployment](https://airslice.massgethu.chatgpt.site) shares its rankings among visitors with access. Its Worker stores scores in D1. The public [GitHub Pages deployment](https://massgethu.github.io/AirSlice/) keeps rankings in each browser. Hosted builds support the device camera and pointer play. Xiaomi camera support uses the local server.
 
 Run `node hosting/build.mjs` for the Sites Worker build or `node hosting/build.mjs pages` for the static Pages build in `dist/pages`.
 
