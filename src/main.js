@@ -1,10 +1,14 @@
 import { AirSliceGame } from './game.js';
 import { AirSliceVision } from './vision.js';
 import { connectXiaomi, disconnectXiaomi } from './xiaomi.js';
+import { connectLeaderboard, recordOnDevice, submitSharedScore } from './leaderboard.js';
+import { cleanPlayerName, scoreEntry } from './scores.mjs';
 
 const $ = (id) => document.getElementById(id);
 const arena = $('arena');
 const source = $('source');
+const playerNameField = $('playerName');
+const board = $('leaderboard');
 const viewButtons = [...document.querySelectorAll('[data-view]')];
 const overlays = ['menu', 'setup', 'paused', 'results'];
 const lifeMarkers = Array.from({ length: 3 }, () => {
@@ -39,6 +43,20 @@ let lastSeen = 0;
 let status = { state: 'idle', message: '' };
 let impact = 0;
 let lastImpactFrame = 0;
+let playerName = cleanPlayerName(preferences.get('player', ''));
+let played = false;
+let resultNumber = 0;
+
+const refreshBoard = connectLeaderboard({
+  dialog: board,
+  status: $('boardStatus'),
+  rows: $('boardRows'),
+  openButtons: [$('openLeaderboard'), $('resultLeaderboard')],
+  onOpen() {
+    pauseRound();
+    return played && input === 'pointer' ? 'pointer' : 'motion';
+  },
+});
 
 const vision = new AirSliceVision($('player'), {
   onStatus(nextStatus) { status = nextStatus; },
@@ -167,11 +185,12 @@ async function enterArena(nextInput) {
     $('setupTitle').textContent = 'Camera unavailable';
     $('setupMessage').textContent = error.name === 'NotAllowedError'
       ? 'Allow camera access in your browser, or try pointer practice.'
-      : (error.message || 'Try the Mac camera or pointer practice.');
+      : (error.message || 'Try the device camera or pointer practice.');
   }
 }
 
 function beginRound(now) {
+  played = true;
   lastSeen = now;
   pointer = undefined;
   showPhase('playing');
@@ -179,6 +198,7 @@ function beginRound(now) {
 }
 
 function finishRound(state) {
+  const result = ++resultNumber;
   $('resultTitle').textContent = state.reason === 'lives' ? 'Out of lives' : 'Time’s up';
   const parts = [`${state.hits} ${state.hits === 1 ? 'fruit' : 'fruit'} sliced`];
   if (state.maxCombo > 1) parts.push(`best combo ×${state.maxCombo}`);
@@ -186,8 +206,21 @@ function finishRound(state) {
   $('resultBest').hidden = !state.newBest;
   $('replayHint').hidden = input === 'pointer';
   $('resultScore').textContent = numberLabel(state.score);
+  const scoreStatus = $('scoreStatus');
+  scoreStatus.hidden = true;
   showPhase('results');
   $('replay').focus({ preventScroll: true });
+
+  const entry = scoreEntry({ name: playerName, mode: input === 'pointer' ? 'pointer' : 'motion', score: state.score });
+  if (!entry) return;
+  recordOnDevice(entry);
+  const submission = submitSharedScore(entry);
+  if (!submission) return;
+  submission.then(() => refreshBoard(entry.mode)).catch(() => {
+    if (phase !== 'results' || result !== resultNumber) return;
+    scoreStatus.textContent = 'Shared scores unavailable. Score kept in this browser.';
+    scoreStatus.hidden = false;
+  });
 }
 
 function pauseRound() {
@@ -287,7 +320,7 @@ function drawFrame(now) {
   const hands = input === 'pointer' ? (pointer ? [pointer] : []) : vision.update(now);
   if (input !== 'pointer' && phase !== 'menu') vision.draw(mode, now);
   if (phase === 'setup' && input !== 'pointer' && vision.ready) guideSetup(hands, now);
-  if (phase === 'results' && input !== 'pointer') watchReplayGesture(hands, now);
+  if (phase === 'results' && input !== 'pointer' && !board.open && !$('instructions').open) watchReplayGesture(hands, now);
   else replayHold = 0;
   if (phase === 'setup' && (input === 'pointer' || vision.ready)) {
     const inFrame = input === 'pointer' || hands.length >= 2;
@@ -333,8 +366,21 @@ function drawFrame(now) {
   requestAnimationFrame(drawFrame);
 }
 
-$('play').addEventListener('click', () => enterArena(source.value));
-$('practice').addEventListener('click', () => enterArena('pointer'));
+playerNameField.value = playerName;
+playerNameField.addEventListener('input', () => playerNameField.setCustomValidity(''));
+$('playerForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = cleanPlayerName(playerNameField.value);
+  if (!name) {
+    playerNameField.setCustomValidity('Enter a player name with 1 to 24 characters.');
+    playerNameField.reportValidity();
+    return;
+  }
+  playerName = name;
+  playerNameField.value = name;
+  preferences.set('player', name);
+  enterArena(event.submitter === $('practice') ? 'pointer' : source.value);
+});
 $('pause').addEventListener('click', pauseRound);
 $('resume').addEventListener('click', resumeRound);
 $('replay').addEventListener('click', () => {
@@ -367,8 +413,9 @@ $('how').addEventListener('click', () => {
   $('instructions').showModal();
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === '`' && !event.repeat) toggleStats();
-  if (event.key !== 'Escape' || $('instructions').open || event.repeat) return;
+  if (event.target === playerNameField || board.open || $('instructions').open || event.repeat) return;
+  if (event.key === '`') toggleStats();
+  if (event.key !== 'Escape') return;
   if (phase === 'playing') pauseRound();
   else if (phase === 'paused') resumeRound();
   else if (phase === 'setup') backToMenu();
@@ -393,6 +440,7 @@ new ResizeObserver(() => {
 setView(mode);
 syncSound();
 if (muted) game.setMuted(true);
-source.value = preferences.get('source', 'webcam') === 'xiaomi' ? 'xiaomi' : 'webcam';
+if (document.documentElement.hasAttribute('data-hosted')) source.querySelector('[value=xiaomi]').remove();
+else if (preferences.get('source', 'webcam') === 'xiaomi') source.value = 'xiaomi';
 game.stop();
 requestAnimationFrame(drawFrame);

@@ -1,18 +1,26 @@
 # AirSlice
 
-AirSlice is a local, full-body fruit-slicing arcade game. Choose Silhouette or Live Camera, step into frame, then swing either hand through the fruit. Each round lasts up to 60 seconds and starts with three lives.
+AirSlice is a full-body fruit-slicing arcade game. Enter a nickname, choose Silhouette or Live Camera, step into frame, then swing either hand through the fruit. Each round lasts up to 60 seconds and starts with three lives.
 
 ## Run locally
 
 From this directory, run `node server.mjs` and open <http://127.0.0.1:4173/> in Chrome. If AirSlice is already running there, open the link directly.
 
-- **Mac camera** opens the browser’s camera prompt. Body tracking and silhouette rendering run on the Mac using the bundled MediaPipe assets.
+- **Device camera** opens the browser’s camera prompt. Body tracking and silhouette rendering use the bundled MediaPipe assets.
 - **Xiaomi camera** uses the existing local go2rtc configuration and its `airslice-xiaomi` stream. AirSlice starts the bridge when you select this input and enter the arena. It tries WebRTC first (lowest delay) and falls back to MSE.
 - **Practice with pointer** runs without a camera. Hold and sweep across fruit. Use **Esc** to pause or resume.
 
-Scores and view settings are saved in the browser. The game and its camera endpoints listen on loopback.
+The saved nickname, device scores, and view settings stay in the browser. The game and its camera endpoints listen on loopback.
 
 The bundled MediaPipe runtime and pose model are in `assets/vision`, alongside their license.
+
+## Leaderboards and hosting
+
+Completed rounds with a positive score count toward the leaderboards. Motion and pointer play each show the ten highest scores, with one best score per nickname. The HUD's Best still shows the browser's existing best score.
+
+The [ChatGPT Sites deployment](https://airslice.massgethu.chatgpt.site) shares its rankings among visitors with access. Its Worker stores scores in D1. The [GitHub Pages deployment](https://massgethu.github.io/AirSlice/) keeps rankings in each browser. Both hosted versions support the device camera and pointer play. Xiaomi camera support uses the local server.
+
+Run `node hosting/build.mjs` for the Sites Worker build or `node hosting/build.mjs pages` for the static Pages build in `dist/pages`.
 
 ## Playing
 

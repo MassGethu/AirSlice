@@ -20,10 +20,10 @@ body {
   background: radial-gradient(ellipse at 50% 10%, #13252f 0%, var(--base) 69%);
   font: 500 15px/1.5 var(--body);
 }
-button, select { font: inherit; color: inherit; }
+button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled, select:disabled { opacity: .55; cursor: default; }
-button:focus-visible, select:focus-visible, dialog:focus-visible {
+button:focus-visible, select:focus-visible, input:focus-visible, dialog:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 4px;
 }
@@ -41,6 +41,7 @@ button:focus-visible, select:focus-visible, dialog:focus-visible {
   background: var(--cyan); clip-path: polygon(78% 0, 98% 0, 55% 53%, 71% 53%, 5% 100%, 0 100%, 36% 50%, 23% 50%);
 }
 .header-actions { display: flex; gap: 8px; }
+.leaderboard-button { white-space: nowrap; }
 .icon-button, .pause-button {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
   border: 1px solid var(--edge); background: #10202a; border-radius: 4px;
@@ -63,7 +64,7 @@ button:focus-visible, select:focus-visible, dialog:focus-visible {
 .arena-art {
   background:
     linear-gradient(180deg, #08131d39, #0717210a 60%, #030b14a0),
-    url("/assets/arena.jpg") center / cover no-repeat,
+    url("../assets/arena.jpg") center / cover no-repeat,
     radial-gradient(ellipse at 50% 63%, #214c56, #0d2230 48%, #07111a 79%);
 }
 .arena-floor {
@@ -107,6 +108,13 @@ button:focus-visible, select:focus-visible, dialog:focus-visible {
 }
 .hero, .state-content { display: flex; flex-direction: column; align-items: center; }
 .hero { position: relative; }
+#menu { padding-bottom: 24px; }
+.player-field { display: grid; gap: 5px; text-align: left; margin: 0 0 12px; width: 188px; }
+.player-field input {
+  min-width: 0; min-height: 42px; padding: 7px 10px;
+  border: 1px solid #68828d; border-radius: 3px; background: #0d1d27;
+}
+.player-field input::placeholder { color: #a2b9c3; }
 .hero-cut {
   width: min(40vw, 520px); height: min(29vw, 380px);
   position: absolute; z-index: -1; top: -49%; left: 50%; translate: -50% 0;
@@ -150,6 +158,8 @@ h1 span { color: var(--cyan); }
 .state-content h2 + .primary { margin-top: 21px; }
 .count, .result-score { font: 850 italic clamp(55px, 10vw, 115px)/.92 var(--display); color: var(--cyan); }
 .result-score { margin-bottom: 22px; }
+.state-content .score-status { font-size: 13px; margin: -10px 0 12px; }
+.result-actions { display: flex; gap: 12px; justify-content: center; }
 .play-tools, .combo, .tracking-note { position: absolute; z-index: 5; }
 .play-tools { top: 99px; left: 34px; right: 34px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .lives { display: flex; gap: 6px; color: #ff8060; }
@@ -181,6 +191,14 @@ dialog::backdrop { background: #030910be; }
 dialog ol { padding-left: 20px; }
 dialog li { padding-left: 4px; margin: 10px 0; }
 dialog p { color: #b8ccd5; }
+.board-switch { margin: 14px 0 10px; }
+.board-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10px; }
+.board-table th, .board-table td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--edge); }
+.board-table th { color: #b8ccd5; font-size: 13px; }
+.board-table th:first-child { width: 52px; }
+.board-table th:last-child { width: 86px; }
+.board-table td:nth-child(2) { overflow-wrap: anywhere; }
+.board-table :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 kbd { font: 600 12px var(--mono); }
 .cabinet:fullscreen { width: 100%; padding: 0 max(16px, 3vw); background: var(--base); }
 [data-enter] .hero { animation: enter .58s cubic-bezier(.21,.67,.32,1) both; }
@@ -202,6 +220,9 @@ kbd { font: 600 12px var(--mono); }
   .switch button, select { padding-inline: 6px; font-size: 12px; }
   .how-button { margin-left: 0; }
   .hero p { max-width: 230px; }
+  .header-actions { gap: 4px; }
+  .header-actions .icon-button { width: 36px; }
+  .wordmark { font-size: 19px; gap: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

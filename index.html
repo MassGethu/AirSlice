@@ -8,15 +8,16 @@
   <meta name="site-kind" content="gaming">
   <meta name="description" content="A full-body motion arcade. Step into the arena and slice with either hand.">
   <title>AirSlice — Motion Arcade</title>
-  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/src/style.css">
-  <script type="module" src="/src/main.js"></script>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
 </head>
 <body>
   <div class="cabinet">
     <header class="header">
       <div class="wordmark"><span class="brand-cut" aria-hidden="true"></span> AIRSLICE</div>
       <div class="header-actions">
+        <button class="text-button leaderboard-button" id="openLeaderboard" type="button">Leaderboards</button>
         <button class="icon-button" id="sound" type="button" aria-label="Mute sound" title="Mute sound">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m15 10 6 6m0-6-6 6"/></svg>
         </button>
@@ -46,13 +47,17 @@
         <output class="combo" id="combo" hidden></output>
 
         <div class="overlay" id="menu" data-enter>
-          <div class="hero">
+          <form class="hero" id="playerForm">
             <div class="hero-cut" aria-hidden="true"></div>
             <h1>Air<span>Slice</span></h1>
             <p>Step into the arena. Slice with either hand.</p>
-            <button type="button" class="primary" id="play">Enter arena <span aria-hidden="true">↗</span></button>
-            <button type="button" class="text-button" id="practice">Practice with pointer</button>
-          </div>
+            <label class="player-field" for="playerName">
+              <span class="control-label">Player name</span>
+              <input id="playerName" type="text" autocomplete="nickname" maxlength="48" required placeholder="Enter a nickname">
+            </label>
+            <button type="submit" class="primary" id="play">Enter arena <span aria-hidden="true">↗</span></button>
+            <button type="submit" class="text-button" id="practice">Practice with pointer</button>
+          </form>
         </div>
 
         <div class="overlay veil" id="setup" hidden>
@@ -76,9 +81,13 @@
             <p id="resultDetail"></p>
             <strong class="result-score" id="resultScore"></strong>
             <p class="result-best" id="resultBest" hidden>New best score</p>
+            <p class="score-status" id="scoreStatus" role="status" hidden></p>
             <button type="button" class="primary hold" id="replay">Play again <span aria-hidden="true">↗</span></button>
             <p class="hint" id="replayHint" hidden>or raise both hands above your head</p>
-            <button type="button" class="text-button" id="resultBack">Back to menu</button>
+            <div class="result-actions">
+              <button type="button" class="text-button" id="resultLeaderboard">Leaderboards</button>
+              <button type="button" class="text-button" id="resultBack">Back to menu</button>
+            </div>
           </div>
         </div>
         <p class="tracking-note" id="trackingNote" role="status" hidden></p>
@@ -95,15 +104,28 @@
         <label class="control-group source-group">
           <span class="control-label">Input</span>
           <select id="source">
-            <option value="webcam">Mac camera</option>
+            <option value="webcam">Device camera</option>
             <option value="xiaomi">Xiaomi camera</option>
           </select>
         </label>
         <button class="text-button how-button" type="button" id="how">How to play <span aria-hidden="true">↗</span></button>
       </div>
     </main>
-  </div>
-
+  <dialog id="leaderboard" aria-labelledby="leaderboardTitle">
+    <div class="dialog-top">
+      <h2 id="leaderboardTitle">Leaderboards</h2>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="Close leaderboards">×</button></form>
+    </div>
+    <div class="switch board-switch" role="group" aria-label="Game mode">
+      <button type="button" data-board-mode="motion" aria-pressed="true">Motion</button>
+      <button type="button" data-board-mode="pointer" aria-pressed="false">Pointer</button>
+    </div>
+    <p id="boardStatus" role="status"></p>
+    <table class="board-table" aria-label="Top scores" hidden>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th></tr></thead>
+      <tbody id="boardRows"></tbody>
+    </table>
+  </dialog>
   <dialog id="instructions">
     <div class="dialog-top">
       <h2>How to play</h2>
@@ -119,5 +141,6 @@
     </ol>
     <p>In pointer practice, hold down and sweep through the fruit. Press <kbd>Esc</kbd> to pause.</p>
   </dialog>
+  </div>
 </body>
 </html>
