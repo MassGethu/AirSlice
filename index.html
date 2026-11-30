@@ -1,0 +1,146 @@
+<!doctype html>
+<html data-hosted lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071017">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="description" content="A full-body motion arcade. Step into the arena and slice with either hand.">
+  <title>AirSlice — Motion Arcade</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <div class="cabinet">
+    <header class="header">
+      <div class="wordmark"><span class="brand-cut" aria-hidden="true"></span> AIRSLICE</div>
+      <div class="header-actions">
+        <button class="text-button leaderboard-button" id="openLeaderboard" type="button">Leaderboards</button>
+        <button class="icon-button" id="sound" type="button" aria-label="Mute sound" title="Mute sound">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m15 10 6 6m0-6-6 6"/></svg>
+        </button>
+        <button class="icon-button" id="fullscreen" type="button" aria-label="Full screen" title="Full screen">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="arena" id="arena" aria-label="AirSlice playing area" data-phase="menu" data-mode="silhouette">
+        <div class="arena-art" aria-hidden="true"></div>
+        <div class="arena-floor" aria-hidden="true"></div>
+        <canvas id="player" aria-hidden="true"></canvas>
+        <canvas id="effects" aria-hidden="true"></canvas>
+        <div class="lens" aria-hidden="true"></div>
+        <div class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="hud">
+          <div class="stat"><span>Score</span><strong id="score">0000</strong></div>
+          <div class="stat timer"><span>Time</span><strong id="time">01:00</strong></div>
+          <div class="stat best"><span>Best</span><strong id="best">0000</strong></div>
+        </div>
+        <div class="play-tools" id="playTools" hidden>
+          <div id="lives" class="lives" aria-label="3 lives"></div>
+          <button id="pause" class="pause-button" type="button" aria-label="Pause game" title="Pause / resume (Esc)">Ⅱ</button>
+        </div>
+        <output class="combo" id="combo" hidden></output>
+
+        <div class="overlay" id="menu" data-enter>
+          <form class="hero" id="playerForm">
+            <div class="hero-cut" aria-hidden="true"></div>
+            <h1>Air<span>Slice</span></h1>
+            <p>Step into the arena. Slice with either hand.</p>
+            <label class="player-field" for="playerName">
+              <span class="control-label">Player name</span>
+              <input id="playerName" type="text" autocomplete="nickname" maxlength="48" required placeholder="Enter a nickname">
+            </label>
+            <button type="submit" class="primary" id="play">Enter arena <span aria-hidden="true">↗</span></button>
+            <button type="submit" class="text-button" id="practice">Practice with pointer</button>
+          </form>
+        </div>
+
+        <div class="overlay veil" id="setup" hidden>
+          <div class="state-content">
+            <h2 id="setupTitle">Get in frame</h2>
+            <p id="setupMessage" role="status">Starting the camera…</p>
+            <div id="count" class="count" hidden aria-live="polite"></div>
+            <button type="button" class="text-button" id="cancelSetup">Back to menu</button>
+          </div>
+        </div>
+        <div class="overlay veil" id="paused" hidden>
+          <div class="state-content">
+            <h2>Paused</h2>
+            <button type="button" class="primary" id="resume">Resume <span aria-hidden="true">↗</span></button>
+            <button type="button" class="text-button" id="quit">Back to menu</button>
+          </div>
+        </div>
+        <div class="overlay veil" id="results" hidden>
+          <div class="state-content">
+            <h2 id="resultTitle">Round complete</h2>
+            <p id="resultDetail"></p>
+            <strong class="result-score" id="resultScore"></strong>
+            <p class="result-best" id="resultBest" hidden>New best score</p>
+            <p class="score-status" id="scoreStatus" role="status" hidden></p>
+            <button type="button" class="primary hold" id="replay">Play again <span aria-hidden="true">↗</span></button>
+            <p class="hint" id="replayHint" hidden>or raise both hands above your head</p>
+            <div class="result-actions">
+              <button type="button" class="text-button" id="resultLeaderboard">Leaderboards</button>
+              <button type="button" class="text-button" id="resultBack">Back to menu</button>
+            </div>
+          </div>
+        </div>
+        <p class="tracking-note" id="trackingNote" role="status" hidden></p>
+      </section>
+
+      <div class="controls">
+        <div class="control-group">
+          <span class="control-label" id="viewLabel">View</span>
+          <div class="switch" role="group" aria-labelledby="viewLabel">
+            <button type="button" data-view="silhouette" aria-pressed="true">Silhouette</button>
+            <button type="button" data-view="live" aria-pressed="false">Live camera</button>
+          </div>
+        </div>
+        <label class="control-group source-group">
+          <span class="control-label">Input</span>
+          <select id="source">
+            <option value="webcam">Device camera</option>
+            <option value="xiaomi">Xiaomi camera</option>
+          </select>
+        </label>
+        <button class="text-button how-button" type="button" id="how">How to play <span aria-hidden="true">↗</span></button>
+      </div>
+    </main>
+  <dialog id="leaderboard" aria-labelledby="leaderboardTitle">
+    <div class="dialog-top">
+      <h2 id="leaderboardTitle">Leaderboards</h2>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="Close leaderboards">×</button></form>
+    </div>
+    <div class="switch board-switch" role="group" aria-label="Game mode">
+      <button type="button" data-board-mode="motion" aria-pressed="true">Motion</button>
+      <button type="button" data-board-mode="pointer" aria-pressed="false">Pointer</button>
+    </div>
+    <p id="boardStatus" role="status"></p>
+    <table class="board-table" aria-label="Top scores" hidden>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th></tr></thead>
+      <tbody id="boardRows"></tbody>
+    </table>
+  </dialog>
+  <dialog id="instructions">
+    <div class="dialog-top">
+      <h2>How to play</h2>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="Close">×</button></form>
+    </div>
+    <ol>
+      <li>Choose a camera and a view. Stand far enough back to fit both hands in frame when you reach.</li>
+      <li>Swing either hand across a fruit to slice it. Stay on your feet and step sideways to reach wide shots.</li>
+      <li>Slice quickly to build a combo, and catch several fruit in one swing for a bonus. Golden fruit are worth five times as much.</li>
+      <li>Avoid lit bombs. Slicing one costs up to 30 points and one life.</li>
+      <li>You have three lives and sixty seconds. Missing fruit costs a life except during Frenzy in the last eight seconds.</li>
+      <li>After a round, raise both hands above your head to play again.</li>
+    </ol>
+    <p>In pointer practice, hold down and sweep through the fruit. Press <kbd>Esc</kbd> to pause.</p>
+  </dialog>
+  </div>
+</body>
+</html>
