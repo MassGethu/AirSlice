@@ -1,7 +1,7 @@
 import { AirSliceGame } from './game.js';
 import { AirSliceVision } from './vision.js';
 import { connectXiaomi, disconnectXiaomi } from './xiaomi.js';
-import { connectLeaderboard, recordOnDevice, submitSharedScore } from './leaderboard.js';
+import { connectLeaderboard, playerCount, recordOnDevice, submitSharedScore } from './leaderboard.js';
 import { cleanPlayerName, scoreEntry } from './scores.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -51,6 +51,8 @@ const refreshBoard = connectLeaderboard({
   dialog: board,
   status: $('boardStatus'),
   rows: $('boardRows'),
+  foot: $('boardFoot'),
+  getPlayerName: () => playerName,
   openButtons: [$('openLeaderboard'), $('resultLeaderboard')],
   onOpen() {
     pauseRound();
@@ -213,10 +215,23 @@ function finishRound(state) {
 
   const entry = scoreEntry({ name: playerName, mode: input === 'pointer' ? 'pointer' : 'motion', score: state.score });
   if (!entry) return;
-  recordOnDevice(entry);
+  const deviceRank = recordOnDevice(entry);
+  const showRank = (board, note = '') => {
+    if (phase !== 'results' || result !== resultNumber || !board?.player) return;
+    const { rank, score } = board.player;
+    const best = score > entry.score ? ` · your best ${score.toLocaleString()}` : '';
+    scoreStatus.textContent = `Ranked #${rank} of ${playerCount(board.total)}${best}${note}`;
+    scoreStatus.hidden = false;
+  };
   const submission = submitSharedScore(entry);
-  if (!submission) return;
-  submission.then(() => refreshBoard(entry.mode)).catch(() => {
+  if (!submission) {
+    showRank(deviceRank, ' on this browser');
+    return;
+  }
+  submission.then((board) => {
+    showRank(board);
+    refreshBoard(entry.mode);
+  }).catch(() => {
     if (phase !== 'results' || result !== resultNumber) return;
     scoreStatus.textContent = 'Shared scores unavailable. Score kept in this browser.';
     scoreStatus.hidden = false;

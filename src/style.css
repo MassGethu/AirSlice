@@ -189,16 +189,59 @@ dialog::backdrop { background: #030910be; }
 .dialog-top h2 { font: 850 italic 34px/1.1 var(--display); }
 .dialog-top .icon-button { font-size: 26px; }
 dialog ol { padding-left: 20px; }
-dialog li { padding-left: 4px; margin: 10px 0; }
+#instructions li { padding-left: 4px; margin: 10px 0; }
 dialog p { color: #b8ccd5; }
 .board-switch { margin: 14px 0 10px; }
-.board-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10px; }
-.board-table th, .board-table td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--edge); }
-.board-table th { color: #b8ccd5; font-size: 13px; }
-.board-table th:first-child { width: 52px; }
-.board-table th:last-child { width: 86px; }
-.board-table td:nth-child(2) { overflow-wrap: anywhere; }
-.board-table :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+#leaderboard { width: min(100% - 28px, 440px); padding: 22px 22px 18px; }
+#leaderboard[open] { animation: board-in .32s cubic-bezier(.16,1,.3,1) both; }
+@keyframes board-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.board-switch { display: flex; margin: 14px 0 14px; }
+.board-switch button { flex: 1; }
+.board-status:empty { display: none; }
+.board-status { padding: 26px 0; text-align: center; color: var(--muted) !important; }
+.board-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 4px;
+  transition: opacity .15s;
+}
+.board-list[aria-busy="true"] { opacity: .55; }
+.board-row {
+  --accent: var(--edge);
+  display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px;
+  min-height: 42px; padding: 6px 12px 6px 8px;
+  border-radius: 4px; background: #0d1b24; border: 1px solid transparent;
+  animation: row-in .3s cubic-bezier(.16,1,.3,1) both;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+.board-row:nth-child(2) { --i: 1; } .board-row:nth-child(3) { --i: 2; } .board-row:nth-child(4) { --i: 3; }
+.board-row:nth-child(5) { --i: 4; } .board-row:nth-child(6) { --i: 5; } .board-row:nth-child(7) { --i: 6; }
+.board-row:nth-child(8) { --i: 7; } .board-row:nth-child(9) { --i: 8; } .board-row:nth-child(n+10) { --i: 9; }
+@keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
+.board-rank {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  font: 850 italic 17px/1 var(--display); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.board-row[data-medal] .board-rank {
+  color: #0b141a; background: var(--accent); border-radius: 3px;
+  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+}
+.board-row[data-medal="1"] { --accent: #ffd66e; background: linear-gradient(90deg, #ffd66e1f, #0d1b24 70%); }
+.board-row[data-medal="2"] { --accent: #c9dbe3; background: linear-gradient(90deg, #c9dbe314, #0d1b24 70%); }
+.board-row[data-medal="3"] { --accent: #e9a37a; background: linear-gradient(90deg, #e9a37a17, #0d1b24 70%); }
+.board-row[data-medal="1"] { min-height: 50px; }
+.board-row[data-medal="1"] .board-score { color: #ffd66e; font-size: 24px; }
+.board-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 650; }
+.board-name bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-score { font: 850 italic 20px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.board-row.is-player { border-color: #5ff2eb8c; box-shadow: inset 3px 0 0 var(--cyan); }
+.board-row.is-player:not([data-medal]) { background: #10303a; }
+.board-you {
+  flex-shrink: 0; padding: 2px 6px; border-radius: 3px; background: #5ff2eb1f; color: var(--cyan);
+  font: 650 10px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.board-gap { height: 14px; display: grid; place-items: center; }
+.board-gap::before { content: "• • •"; color: #4d6572; font-size: 10px; letter-spacing: .2em; }
+.board-foot { margin-top: 14px !important; font: 500 11px/1.4 var(--mono); letter-spacing: .04em; color: #7f98a3 !important; text-align: center; }
+.board-foot:empty { display: none; }
 kbd { font: 600 12px var(--mono); }
 .cabinet:fullscreen { width: 100%; padding: 0 max(16px, 3vw); background: var(--base); }
 [data-enter] .hero { animation: enter .58s cubic-bezier(.21,.67,.32,1) both; }

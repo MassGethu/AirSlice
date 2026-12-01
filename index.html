@@ -120,11 +120,9 @@
       <button type="button" data-board-mode="motion" aria-pressed="true">Motion</button>
       <button type="button" data-board-mode="pointer" aria-pressed="false">Pointer</button>
     </div>
-    <p id="boardStatus" role="status"></p>
-    <table class="board-table" aria-label="Top scores" hidden>
-      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th></tr></thead>
-      <tbody id="boardRows"></tbody>
-    </table>
+    <p class="board-status" id="boardStatus" role="status"></p>
+    <ol class="board-list" id="boardRows" aria-label="Top ten scores" hidden></ol>
+    <p class="board-foot" id="boardFoot"></p>
   </dialog>
   <dialog id="instructions">
     <div class="dialog-top">

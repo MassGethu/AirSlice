@@ -1,4 +1,4 @@
-import { boardModes, scoreEntry } from '../src/scores.mjs';
+import { boardModes, cleanPlayerName, scoreEntry } from '../src/scores.mjs';
 
 function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -35,7 +35,8 @@ export async function handleLeaderboard(request, scores) {
     if (request.method === 'GET') {
       const mode = url.searchParams.get('mode');
       if (!boardModes.includes(mode)) return json({ error: 'Choose a leaderboard.' }, 400);
-      return json({ entries: await scores.list(mode) });
+      const name = cleanPlayerName(url.searchParams.get('name') ?? '');
+      return json(await scores.board(mode, name));
     }
 
     if (request.method === 'POST') {
@@ -43,7 +44,7 @@ export async function handleLeaderboard(request, scores) {
       const entry = await readSubmission(request);
       if (!entry) return json({ error: 'Invalid score submission.' }, 400);
       await scores.save(entry);
-      return json({ saved: true });
+      return json({ saved: true, ...await scores.board(entry.mode, entry.name) });
     }
 
     return json({ error: 'Method not allowed.' }, 405);

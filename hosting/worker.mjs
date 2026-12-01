@@ -6,11 +6,25 @@ export default {
     if (new URL(request.url).pathname !== '/api/leaderboard') return env.ASSETS.fetch(request);
 
     return handleLeaderboard(request, {
-      async list(mode) {
-        const { results } = await env.DB.prepare(
-          'SELECT name, score FROM leaderboard WHERE mode = ? ORDER BY score DESC, updated_at, player_key LIMIT ?'
-        ).bind(mode, leaderboardLimit).all();
-        return results;
+      async board(mode, name) {
+        const [top, count, own] = await env.DB.batch([
+          env.DB.prepare(
+            'SELECT name, score FROM leaderboard WHERE mode = ? ORDER BY score DESC, updated_at, player_key LIMIT ?'
+          ).bind(mode, leaderboardLimit),
+          env.DB.prepare('SELECT COUNT(*) AS total FROM leaderboard WHERE mode = ?').bind(mode),
+          env.DB.prepare(
+            `SELECT me.name, me.score, 1 + (SELECT COUNT(*) FROM leaderboard other WHERE other.mode = me.mode AND
+               (other.score > me.score OR (other.score = me.score AND (other.updated_at < me.updated_at OR
+                 (other.updated_at = me.updated_at AND other.player_key < me.player_key))))) AS rank
+             FROM leaderboard me WHERE me.mode = ? AND me.player_key = ?`
+          ).bind(mode, name ? playerKey(name) : ''),
+        ]);
+        const player = own.results[0];
+        return {
+          entries: top.results,
+          total: count.results[0].total,
+          player: player ? { rank: player.rank, name: player.name, score: player.score } : null,
+        };
       },
       async save(entry) {
         await env.DB.prepare(
