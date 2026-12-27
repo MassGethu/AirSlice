@@ -1,6 +1,6 @@
 # AirSlice
 
-A fruit-slicing game you play with your hands, made for Hack Club Phantom.
+A fruit-slicing game you play with your hands.
 
 Your camera tracks your movements, so you can slice fruit by swinging your hands. Avoid the bombs and try to beat your score. You can also play with a mouse if you don’t want to use a camera.
 
